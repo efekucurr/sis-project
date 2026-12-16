@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# start.sh - bring up the SIS PostgreSQL container (safe to run repeatedly).
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,6 +9,8 @@ NETWORK="sis-net"
 VOLUME="sis-pgdata"
 DB_CONTAINER="sis-db"
 DB_IMAGE="postgres:17"
+APP_CONTAINER="sis-app"
+APP_IMAGE="fbu230304007/sis-project-app:latest"
 
 log() { printf '[start] %s\n' "$*"; }
 trap 'echo "[start] ERROR: failed at line $LINENO" >&2' ERR
@@ -79,8 +80,29 @@ wait_for_db() {
   return 1
 }
 
+build_app() {
+  log "building image '$APP_IMAGE'"
+  docker build -q -t "$APP_IMAGE" "$PROJECT_DIR" >/dev/null
+  log "image '$APP_IMAGE' is up to date"
+}
+
+start_app() {
+  if container_exists "$APP_CONTAINER"; then
+    docker rm -f "$APP_CONTAINER" >/dev/null
+  fi
+  docker run -d \
+    --name "$APP_CONTAINER" \
+    --network "$NETWORK" \
+    --env-file .env \
+    -e DB_HOST="$DB_CONTAINER" \
+    "$APP_IMAGE" >/dev/null
+  log "container '$APP_CONTAINER' started"
+}
+
 ensure_network
 ensure_volume
 start_db
 wait_for_db
-log "done: '$POSTGRES_DB' is ready on network '$NETWORK'"
+build_app
+start_app
+log "done: use ./sis add|list|update|delete (see ./sis help)"
