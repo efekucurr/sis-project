@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_USER: sis_user
           POSTGRES_PASSWORD: ci_password
@@ -56,4 +56,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build the application image
-        run: docker build -t sis-project-app:ci .
+        run: docker build --build-arg BASE_IMAGE=public.ecr.aws/docker/library/ubuntu:24.04 -t sis-project-app:ci .
