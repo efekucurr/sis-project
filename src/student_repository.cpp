@@ -21,7 +21,7 @@ Student to_student(const pqxx::row& row) {
     return student;
 }
 
-}  // namespace
+}
 
 StudentRepository::StudentRepository(pqxx::connection& connection)
     : connection_(connection) {}

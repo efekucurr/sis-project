@@ -29,7 +29,7 @@ void write(const char* level, const std::string& message) {
     std::cerr << line << '\n';
 }
 
-}  // namespace
+}
 
 namespace logger {
 
@@ -37,4 +37,4 @@ void info(const std::string& message) { write("INFO", message); }
 
 void error(const std::string& message) { write("ERROR", message); }
 
-}  // namespace logger
+}
