@@ -152,7 +152,7 @@ int command_delete(StudentRepository& repo, const Options& options) {
     return 0;
 }
 
-}  // namespace
+}
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {

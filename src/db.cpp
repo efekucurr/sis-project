@@ -9,7 +9,7 @@ std::string env_or(const char* name, const std::string& fallback) {
     return (value != nullptr && *value != '\0') ? std::string(value) : fallback;
 }
 
-}  // namespace
+}
 
 std::string connection_string_from_env() {
     return "host=" + env_or("DB_HOST", "sis-db") +

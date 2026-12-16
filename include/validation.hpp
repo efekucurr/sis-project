@@ -9,4 +9,4 @@ std::string validate_name(const std::string& label, const std::string& value);
 std::string validate_department(const std::string& value);
 std::string validate_email(const std::string& value);
 
-}  // namespace validation
+}

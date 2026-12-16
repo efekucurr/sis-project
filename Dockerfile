@@ -8,6 +8,7 @@ WORKDIR /app
 COPY CMakeLists.txt ./
 COPY include ./include
 COPY src ./src
+COPY tests ./tests
 
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
     && cmake --build build -j"$(nproc)" \
@@ -15,7 +16,7 @@ RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 
 RUN useradd --create-home appuser \
     && mkdir -p /app/logs \
-    && chown appuser /app/logs
+    && chown -R appuser /app/logs /app/build
 ENV LOG_FILE=/app/logs/sis.log
 USER appuser
 
