@@ -17,7 +17,7 @@ bool is_name_char(unsigned char c) {
     return std::isalpha(c) != 0 || c == ' ' || c == '-' || c == '\'' || c >= 0x80;
 }
 
-}  // namespace
+}
 
 std::string validate_id(const std::string& text, int& id) {
     if (text.empty()) {
@@ -76,4 +76,4 @@ std::string validate_email(const std::string& value) {
     return "";
 }
 
-}  // namespace validation
+}
