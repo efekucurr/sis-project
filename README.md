@@ -1,30 +1,63 @@
 # SIS Project - Student Information System
 
-A command-line Student Information System written in **C++**, backed by a **PostgreSQL** database. Both the database and the application run in separate **Docker** containers, orchestrated with Bash scripts (no Docker Compose).
+[![CI](https://github.com/efekucurr/sis-project/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/efekucurr/sis-project/actions/workflows/ci.yml)
+
+A command-line Student Information System written in **C++**, backed by a **PostgreSQL** database. The database and the application run in separate **Docker** containers on a private network and are managed with Bash scripts (no Docker Compose).
 
 ## Features
 
-- Add a student (ID, name, surname, department, email)
-- List students
-- Update a student
-- Delete a student
-- Input validation, transactions, error handling and logging
+- Add, list, update and delete students (ID, name, surname, department, email)
+- Input validation with clear error messages
+- Every change runs in a transaction (commit or rollback)
+- Operations and errors are logged to a file
+- Unit and integration tests, run by GitHub Actions on every push
 
-## Tech Stack
+## Architecture
 
-- C++ with libpqxx
-- PostgreSQL (official Docker image)
-- Docker (private network, named volume)
-- Bash scripts: start.sh, stop.sh, reset.sh, status.sh, push.sh
-- GitHub Actions for CI
+```
+ sis-app (C++ / libpqxx)  --- private network "sis-net" --->  sis-db (postgres:17)
+                                                                  |
+                                                         named volume "sis-pgdata"
+```
+
+## Quick start
+
+```bash
+git clone https://github.com/efekucurr/sis-project.git
+cd sis-project
+cp .env.example .env
+./scripts/start.sh
+./sis add --id 1001 --name Ali --surname Yilmaz --dept CSE --email ali@school.edu
+./sis list
+./scripts/stop.sh
+```
+
+See [INSTALL.md](INSTALL.md) for the full installation guide and [MANUAL.md](MANUAL.md) for all commands.
+
+## Project layout
+
+| Path | Content |
+| --- | --- |
+| `src/`, `include/` | C++ source code |
+| `tests/` | Unit and integration tests |
+| `db/init.sql` | Database schema |
+| `scripts/` | start.sh, stop.sh, reset.sh, status.sh, push.sh, test.sh |
+| `Dockerfile` | Application image |
+| `.github/workflows/ci.yml` | CI pipeline |
 
 ## Docker Hub
 
-Image: `fbu230304007/sis-project-app` (link will be added after the first push)
+Public image: https://hub.docker.com/r/fbu230304007/sis-project-app
 
-## Project Status
+```bash
+docker pull fbu230304007/sis-project-app:v1.0
+```
 
-Work in progress. See the Issues and the project board for the current tasks.
+## Tests
+
+```bash
+./scripts/test.sh
+```
 
 ## Author
 
