@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint Bash scripts
+        run: shellcheck scripts/*.sh sis
+
+  build-and-test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:17
+        env:
+          POSTGRES_USER: sis_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: sis_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sis_user -d sis_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      POSTGRES_USER: sis_user
+      POSTGRES_PASSWORD: ci_password
+      POSTGRES_DB: sis_db
+      LOG_FILE: /tmp/sis.log
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake pkg-config libpqxx-dev postgresql-client
+      - name: Create the schema
+        run: PGPASSWORD=ci_password psql -h localhost -U sis_user -d sis_db -f db/init.sql
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j"$(nproc)"
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure
+
+  docker-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the application image
+        run: docker build --build-arg BASE_IMAGE=public.ecr.aws/docker/library/ubuntu:24.04 -t sis-project-app:ci .
