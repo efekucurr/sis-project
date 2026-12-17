@@ -13,7 +13,15 @@ APP_CONTAINER="sis-app"
 APP_IMAGE="fbu230304007/sis-project-app:latest"
 
 log() { printf '[start] %s\n' "$*"; }
-trap 'echo "[start] ERROR: failed at line $LINENO" >&2' ERR
+on_error() {
+  echo "[start] ERROR: failed at line $1" >&2
+  if docker container inspect "$APP_CONTAINER" >/dev/null 2>&1 \
+    && [[ "$(docker container inspect -f '{{.State.Running}}' "$APP_CONTAINER" 2>/dev/null)" != "true" ]]; then
+    docker rm -f "$APP_CONTAINER" >/dev/null 2>&1 || true
+    echo "[start] cleanup: removed the stopped '$APP_CONTAINER' container" >&2
+  fi
+}
+trap 'on_error $LINENO' ERR
 
 if [[ ! -f .env ]]; then
   echo "[start] ERROR: .env not found. Run: cp .env.example .env" >&2

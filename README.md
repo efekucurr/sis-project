@@ -1,6 +1,6 @@
 # SIS Project - Student Information System
 
-[![CI](https://github.com/efekucurr/sis-project/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/efekucurr/sis-project/actions/workflows/ci.yml)
+[![CI](https://github.com/efekucurr/sis-project/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/efekucurr/sis-project/actions/workflows/ci.yml)
 
 A command-line Student Information System written in **C++**, backed by a **PostgreSQL** database. The database and the application run in separate **Docker** containers on a private network and are managed with Bash scripts (no Docker Compose).
 
